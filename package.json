@@ -1,0 +1,86 @@
+{
+  "name": "envguard-secrets-scanner",
+  "displayName": "EnvGuard — .env Secrets Scanner, Leak Detector & Sync",
+  "description": "Real-time 100% local secrets & API key leak detector (AWS, OpenAI, Claude, Gemini, Stripe, GitHub, DB URLs), 1-click .env to .env.example sync, workspace compliance audit & pre-commit secret guard.",
+  "version": "1.0.1",
+  "publisher": "tablesnap-studio",
+  "license": "MIT",
+  "icon": "icons/icon128.png",
+  "homepage": "https://tablesnappro.xyz/envguard.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dingrui19961202-web/envguard-vsx"
+  },
+  "bugs": {
+    "url": "https://github.com/dingrui19961202-web/envguard-vsx/issues"
+  },
+  "keywords": [
+    "env",
+    "dotenv",
+    "secrets",
+    "security",
+    "api key",
+    "leak detector",
+    "scanner",
+    "pre-commit",
+    "env.example",
+    "compliance"
+  ],
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "envguard.scanActiveFile",
+        "title": "EnvGuard: Scan Active File for Leaked Secrets"
+      },
+      {
+        "command": "envguard.syncEnvExample",
+        "title": "EnvGuard: Generate / Sync .env.example (Strip Secrets)"
+      },
+      {
+        "command": "envguard.scanWorkspace",
+        "title": "EnvGuard: Full Workspace Security Audit & Export Report"
+      },
+      {
+        "command": "envguard.installPreCommit",
+        "title": "EnvGuard: Install Git Pre-Commit Secret Blocker Hook (Pro)"
+      },
+      {
+        "command": "envguard.activateLicense",
+        "title": "EnvGuard: Activate Pro License Key"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "envguard.syncEnvExample",
+          "when": "resourceFilename =~ /^\\.env/i",
+          "group": "navigation@92"
+        },
+        {
+          "command": "envguard.scanWorkspace",
+          "group": "navigation@93"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "envguard.scanActiveFile",
+          "group": "9_cutcopypaste@92"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node tests/test_envguard.js"
+  }
+}

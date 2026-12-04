@@ -1,0 +1,6 @@
+tests/**
+.git/**
+.gitignore
+*.vsix
+dist/**
+gen_icon.py
