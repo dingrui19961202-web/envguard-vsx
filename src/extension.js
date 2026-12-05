@@ -11,11 +11,11 @@ const MAX_FILE_BYTES = 512 * 1024;
 
 async function promptPro(reason) {
   const pick = await vscode.window.showInformationMessage(
-    `${reason} Unlock unlimited workspace compliance reports, pre-commit secret blocker hooks & all TableSnap Studio tools ($29.99 one-time lifetime).`,
-    "Get Studio All-Access ($29.99)",
+    `${reason} Early-bird $9.99 lifetime (67% off $29.99) unlocks unlimited workspace reports, Git pre-commit secret blocker & all 9 TableSnap Studio tools (5 devices).`,
+    "Unlock All 9 Tools ($9.99)",
     "Activate License Key"
   );
-  if (pick === "Get Studio All-Access ($29.99)") vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
+  if (pick === "Unlock All 9 Tools ($9.99)") vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
   else if (pick === "Activate License Key") vscode.commands.executeCommand("envguard.activateLicense");
 }
 
@@ -96,7 +96,18 @@ function activate(context) {
       const findings = scanText(ed.document.getText(), path.basename(ed.document.fileName));
       updateDiagnostics(ed.document, diagCol);
       if (!findings.length) vscode.window.showInformationMessage("EnvGuard: Clean! 0 hardcoded secrets detected in active file.");
-      else vscode.window.showWarningMessage(`EnvGuard: Detected ${findings.length} potential secret(s) in ${path.basename(ed.document.fileName)}. Check Problems panel.`);
+      else if (!isPro(context)) {
+        vscode.window.showWarningMessage(
+          `EnvGuard: Detected ${findings.length} potential secret(s) in ${path.basename(ed.document.fileName)}. Check Problems panel.`,
+          "Block Future Leaks ($9.99 Pro)",
+          "Scan Workspace"
+        ).then((pick) => {
+          if (pick === "Block Future Leaks ($9.99 Pro)") vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
+          else if (pick === "Scan Workspace") vscode.commands.executeCommand("envguard.scanWorkspace");
+        });
+      } else {
+        vscode.window.showWarningMessage(`EnvGuard: Detected ${findings.length} potential secret(s) in ${path.basename(ed.document.fileName)}. Check Problems panel.`);
+      }
     }),
 
     vscode.commands.registerCommand("envguard.syncEnvExample", async (uri) => {
@@ -154,7 +165,11 @@ function activate(context) {
           if (uri) fs.writeFileSync(uri.fsPath, buildCsvReport(all), "utf8");
         }
       } else {
-        vscode.window.showInformationMessage(`EnvGuard: Scanned ${files.length} files — ${all.length} finding(s).`);
+        const pick = await vscode.window.showInformationMessage(
+          `EnvGuard: Scanned ${files.length} files — ${all.length} finding(s).`,
+          "Add Git Pre-Commit Blocker & Reports ($9.99)"
+        );
+        if (pick) vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
       }
     }),
 
@@ -178,7 +193,7 @@ function activate(context) {
       const res = await activateLicense(context, key);
       if (res.active) vscode.window.showInformationMessage("EnvGuard Pro activated! Full workspace audit, report exports & Git pre-commit hook unlocked.");
       else {
-        const pick = await vscode.window.showErrorMessage(`Activation failed: ${res.error}`, "Buy Studio All-Access ($29.99)");
+        const pick = await vscode.window.showErrorMessage(`Activation failed: ${res.error}`, "Get Studio All-Access ($9.99)");
         if (pick) vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
       }
     })

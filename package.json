@@ -1,8 +1,8 @@
 {
   "name": "envguard-secrets-scanner",
-  "displayName": "EnvGuard — .env Secrets Scanner, Leak Detector & Sync",
+  "displayName": "EnvGuard \u2014 .env Secrets Scanner, Leak Detector & Sync",
   "description": "Real-time 100% local secrets & API key leak detector (AWS, OpenAI, Claude, Gemini, Stripe, GitHub, DB URLs), 1-click .env to .env.example sync, workspace compliance audit & pre-commit secret guard.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "tablesnap-studio",
   "license": "MIT",
   "icon": "icons/icon128.png",

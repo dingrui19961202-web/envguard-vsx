@@ -11,6 +11,6 @@
 
 ## Pricing
 - **Free Forever**: Real-time inline secret diagnostics, active file scanning, 1-click `.env.example` sync, and workspace scan preview.
-- **TableSnap Studio All-Access Pass ($29.99 One-Time Lifetime)**: Unlimited workspace audit reports (HTML/CSV) + automated Git Pre-Commit Secret Blocker + unlocks **SheetSnap VSX**, **TableSnap Pro**, and **SiteAudit Snap Pro** across up to 5 devices.
+- **TableSnap Studio All-Access Pass (~~$29.99~~ **$9.99 Early-Bird Lifetime** (all 9 tools, 5 devices) One-Time Lifetime)**: Unlimited workspace audit reports (HTML/CSV) + automated Git Pre-Commit Secret Blocker + unlocks **SheetSnap VSX**, **TableSnap Pro**, and **SiteAudit Snap Pro** across up to 5 devices.
   - Website: https://tablesnappro.xyz/
-  - Get Lifetime Pass: https://www.creem.io/product/prod_6e65iaefnTEux23nBBGNTg
+  - Get Lifetime Pass: https://tablesnap-license.tablesnap-studio.workers.dev/buy?src=envguard
