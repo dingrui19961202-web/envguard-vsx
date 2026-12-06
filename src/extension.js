@@ -80,16 +80,56 @@ exit 0
 
 function activate(context) {
   const diagCol = vscode.languages.createDiagnosticCollection("envguard");
-  context.subscriptions.push(diagCol);
+  const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 94);
+  statusBar.command = "envguard.openMenu";
+  statusBar.text = "$(shield) EnvGuard";
+  statusBar.tooltip = "EnvGuard — Click to scan workspace, sync .env.example, or install Git pre-commit blocker";
+  statusBar.show();
+  context.subscriptions.push(diagCol, statusBar);
 
-  if (vscode.window.activeTextEditor) updateDiagnostics(vscode.window.activeTextEditor.document, diagCol);
+  function evaluateAndBadge(doc) {
+    const findings = updateDiagnostics(doc, diagCol);
+    if (!doc || doc.uri.scheme !== "file") {
+      statusBar.text = "$(shield) EnvGuard";
+      statusBar.backgroundColor = undefined;
+      return findings;
+    }
+    if (findings.length === 0) {
+      statusBar.text = "$(shield) EnvGuard: Clean";
+      statusBar.backgroundColor = undefined;
+    } else {
+      statusBar.text = `$(warning) EnvGuard: ${findings.length} leak${findings.length === 1 ? "" : "s"}`;
+      statusBar.backgroundColor = new vscode.ThemeColor("statusBarItem.errorBackground");
+    }
+    return findings;
+  }
+
+  if (vscode.window.activeTextEditor) evaluateAndBadge(vscode.window.activeTextEditor.document);
   context.subscriptions.push(
-    vscode.workspace.onDidOpenTextDocument((doc) => updateDiagnostics(doc, diagCol)),
-    vscode.workspace.onDidSaveTextDocument((doc) => updateDiagnostics(doc, diagCol)),
-    vscode.window.onDidChangeActiveTextEditor((ed) => ed && updateDiagnostics(ed.document, diagCol))
+    vscode.workspace.onDidOpenTextDocument((doc) => evaluateAndBadge(doc)),
+    vscode.workspace.onDidSaveTextDocument((doc) => evaluateAndBadge(doc)),
+    vscode.window.onDidChangeActiveTextEditor((ed) => ed && evaluateAndBadge(ed.document))
   );
 
   context.subscriptions.push(
+    vscode.commands.registerCommand("envguard.openMenu", async () => {
+      const pro = isPro(context);
+      const items = [
+        { label: "$(search) Scan Active File for Secrets", cmd: "envguard.scanActiveFile" },
+        { label: "$(checklist) Full Workspace Security Audit & Report", cmd: "envguard.scanWorkspace" },
+        { label: "$(sync) Sync .env -> .env.example (Strip Secrets)", cmd: "envguard.syncEnvExample" },
+        { label: `$(git-commit) Install Git Pre-Commit Secret Blocker${pro ? "" : " (Pro)"}`, cmd: "envguard.installPreCommit" }
+      ];
+      if (!pro) {
+        items.push({ label: "$(sparkle) Unlock All 9 Studio Tools — $9.99 Lifetime (67% Off)", url: CHECKOUT_URL });
+        items.push({ label: "$(key) Activate Pro License Key", cmd: "envguard.activateLicense" });
+      }
+      const pick = await vscode.window.showQuickPick(items, { placeHolder: "EnvGuard — 100% Local Secrets & Leak Protection" });
+      if (!pick) return;
+      if (pick.url) vscode.env.openExternal(vscode.Uri.parse(pick.url));
+      else if (pick.cmd) vscode.commands.executeCommand(pick.cmd);
+    }),
+
     vscode.commands.registerCommand("envguard.scanActiveFile", () => {
       const ed = vscode.window.activeTextEditor;
       if (!ed) return vscode.window.showWarningMessage("EnvGuard: Open a file first.");
@@ -146,7 +186,7 @@ function activate(context) {
       const pro = isPro(context);
       const shown = pro ? all : all.slice(0, 5);
       const panel = vscode.window.createWebviewPanel("envguardAudit", "EnvGuard Workspace Audit", vscode.ViewColumn.Beside, { enableScripts: false });
-      panel.webview.html = buildHtmlReport(shown, files.length);
+      panel.webview.html = buildHtmlReport(shown, files.length, { pro, totalFindings: all.length, checkoutUrl: CHECKOUT_URL });
 
       if (!pro && all.length > 5) {
         promptPro(`Found ${all.length} potential secrets across ${files.length} files (Free view shows first 5).`);
